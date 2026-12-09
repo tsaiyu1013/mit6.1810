@@ -47,7 +47,7 @@ static void standard_input_handling(const char* standard_input)
 static void single_file_handling(const char* filename)
 {
     int fd=open(filename,O_RDONLY);
-    char buf[2048];//假定文件大小小于2048字节
+    char buf[2048]={0};//假定文件大小小于2048字节 显式初始化 不然数组类的值不确定
     if(fd<0){printf("cannot open %s\n",filename);}
     else
     {
@@ -62,7 +62,7 @@ int main(int argc,char* argv[])
 {
     if (argc==1)//依靠标准输出来处理
     {
-        char buf[2048];//假定文件大小小于2048字节
+        char buf[2048]={0};//假定文件大小小于2048字节
         read(0,buf,sizeof(buf)-1);
         buf[2047]='\0';
         standard_input_handling(buf);

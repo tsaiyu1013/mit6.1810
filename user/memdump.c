@@ -60,6 +60,119 @@ main(int argc, char *argv[])
 void
 memdump(char *fmt, char *data, int len)
 {
+  //fmt  i p h c s S
+  //如果剩余长度不够
+  //f a format character would require 
+  //more bytes than remain (for example an i that needs 4 bytes 
+  //when only 2 are left), memdump() must print
+  //memdump: not enough data for 'X'
+  int data_index=0;
+  for(int i=0;i<strlen(fmt);i++)
+  {
+    if(fmt[i]=='i')
+    {
+      if(data_index+3<len)
+      {
+        int result=0;
+        for(int i=0;i<4;i++)
+        {
+          int a=data[data_index+i];
+          result+=a<<(i*8);
+        }
+        printf("%d\n",result);
+        data_index+=4;
+      }
+      else
+      {
+        printf("memdump: not enough data for '%c'\n",fmt[i]);
+        exit(0);
+      }
+
+    }
+    else if(fmt[i]=='p')
+    {
+      if(data_index+7<len)
+      {
+        for(int i=0;i<8;i++)
+        {
+          int a=data[data_index+7-i];
+          printf("%x",a);
+        }
+        printf("\n");
+        data_index+=8;
+      }
+      else
+      {
+        printf("memdump: not enough data for '%c'\n",fmt[i]);
+        exit(0);
+      }
+    }
+    else if(fmt[i]=='h')
+    {
+      if(data_index+1<len)
+      {
+        int result=0;
+        for(int i=0;i<2;i++)
+        {
+          int a=data[data_index+i];
+          result+=a<<(i*8);
+        }
+        printf("%d\n",result);
+        data_index+=2;
+      }
+      else
+      {
+        printf("memdump: not enough data for '%c'\n",fmt[i]);
+        exit(0);
+      }
+    }
+    else if(fmt[i]=='c')
+    {
+      if(data_index<len)
+      {
+        printf("%c\n",data[data_index]);
+        data_index+=1;
+      }
+      else
+      {
+        printf("memdump: not enough data for '%c'\n",fmt[i]);
+        exit(0);
+      }
+    }
+    else if(fmt[i]=='s')
+    {
+      if(data_index+7<len)
+      {
+        uint64 p=0;
+        for(int i=0;i<8;i++)
+        {
+          uint64 a=data[data_index+i];
+          p+=a<<(8*i);
+        }
+        printf("%s\n",(char*)p);
+        data_index+=8;
+      }
+      else
+      {
+        printf("memdump: not enough data for '%c'\n",fmt[i]);
+        exit(0);
+      }
+    }
+    else if(fmt[i]=='S')//打印剩余字节直到'\0'
+    {
+      while(data_index<len && data[data_index]!='\0')
+      {
+        printf("%c",data[data_index]);
+        data_index+=1;
+      }
+      printf("\n");
+    }
+    else{exit(-1);}
+  }
+
+
+
+
   // Your code here.  `data` holds `len` valid bytes.
 
 }

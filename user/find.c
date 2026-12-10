@@ -64,6 +64,9 @@ find(char *path,const char* filename)
     return;
   }
 
+  // fprintf(2, "find path=%s type=%d size=%d\n",
+  //       path, st.type, (int)st.size);
+
   switch (st.type) {
   case T_DEVICE:
   case T_FILE:
@@ -82,6 +85,7 @@ find(char *path,const char* filename)
     strcpy(buf, path);
     p = buf + strlen(buf);
     *p++ = '/';
+    //逐个遍历当前目录下的条目
     while (read(fd, &de, sizeof(de)) == sizeof(de)) {
       if (de.inum == 0)
         continue;
@@ -101,7 +105,7 @@ find(char *path,const char* filename)
         {
           printf("%s\n",buf);
         }
-        if(st.size!=0){find(buf,filename);}
+        if(st.type==T_DIR) find(buf,filename);
       }
       //printf("%s %d %d %d\n", fmtname(buf), st.type, st.ino, (int)st.size);
     }

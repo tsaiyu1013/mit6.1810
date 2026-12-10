@@ -52,7 +52,6 @@ static void single_file_handling(const char* filename)
     else
     {
         read(fd,buf,sizeof(buf)-1);//读入到buf
-        buf[2047]='\0';
         split_and_find_digits(buf);
     }
 
@@ -64,7 +63,7 @@ int main(int argc,char* argv[])
     {
         char buf[2048]={0};//假定文件大小小于2048字节
         read(0,buf,sizeof(buf)-1);
-        buf[2047]='\0';
+
         standard_input_handling(buf);
     }
     else//多个文件需要读取

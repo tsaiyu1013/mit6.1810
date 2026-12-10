@@ -3,26 +3,34 @@
 #include "user/user.h"
 #include "kernel/fs.h"
 #include "kernel/fcntl.h"
+#include "kernel/param.h"
 
-char *
-fmtname(char *path)//这里的path 就是绝对路径
+int is_exec=0;
+char **cmd_argv;
+void run_command(char *path)
 {
-  static char buf[DIRSIZ + 1];
-  char *p;
-
-  // Find first character after last slash.
-  for (p = path + strlen(path); p >= path && *p != '/'; p--)
-    ;
-  p++;
-
-  // Return blank-padded name.
-  if (strlen(p) >= DIRSIZ)
-    return p;
-  memmove(buf, p, strlen(p));
-  memset(buf + strlen(p), ' ', DIRSIZ - strlen(p));
-  buf[sizeof(buf) - 1] = '\0';
-  return buf;
+  int pid=fork();
+  if(pid==0)
+  {
+    char *args[MAXARG];
+    int i;
+    for(i=0;cmd_argv[i]!=0;i++) args[i]=cmd_argv[i];
+    args[i]=path;
+    args[i+1]=0;
+    exec(args[0],args);
+    exit(1);
+  }
+  else if(pid>0)
+  {
+    wait(0);
+  }
+  else
+  {
+    fprintf(2,"fork failed\n");
+  }
 }
+
+
 
 char *extract_name_from_path(char *path)
 {
@@ -31,18 +39,6 @@ char *extract_name_from_path(char *path)
   ;
   p++;
   return p;
-}
-
-int str_is_equal(const char *p,const char *q)
-{
-  while(*p && *q && *p==*q)
-  {
-    p++;
-    q++;
-  }
-  if (*p==*q) return 1;
-  else return 0;
-
 }
 
 void
@@ -63,18 +59,14 @@ find(char *path,const char* filename)
     close(fd);
     return;
   }
-
-  // fprintf(2, "find path=%s type=%d size=%d\n",
-  //       path, st.type, (int)st.size);
-
   switch (st.type) {
   case T_DEVICE:
   case T_FILE:
-    if(strcmp(filename,extract_name_from_path(path))==0)
+    if(strcmp(filename,extract_name_from_path(path))==0) 
     {
+      if(is_exec) run_command(path);
       printf("%s\n",path);
     }
-    //printf("%s %d %d %d\n", fmtname(path), st.type, st.ino, (int)st.size);
     break;
 
   case T_DIR:
@@ -95,19 +87,15 @@ find(char *path,const char* filename)
         printf("ls: cannot stat %s\n", buf);
         continue;
       }
-      //fprintf(2,"the buf is:%s\n",buf);
-      //fprintf(2,"the extract_name_from_path buf is:%s\n",extract_name_from_path(buf));
-      //fprintf(2,"%d\n",str_is_equal(".",extract_name_from_path(buf)));
       if(strcmp(".",extract_name_from_path(buf)) && strcmp("..",extract_name_from_path(buf)))
       {
-        //printf("the buf is:%s\n",buf);
-        if(strcmp(filename,extract_name_from_path(buf))==0)
+        if(strcmp(filename,extract_name_from_path(buf))==0) 
         {
+          if (is_exec) run_command(buf);
           printf("%s\n",buf);
         }
         if(st.type==T_DIR) find(buf,filename);
       }
-      //printf("%s %d %d %d\n", fmtname(buf), st.type, st.ino, (int)st.size);
     }
     break;
   }
@@ -117,23 +105,26 @@ find(char *path,const char* filename)
 int
 main(int argc, char *argv[])
 {
-  if (argc!=3)
+  if (argc<3)
   {
     exit(-1);
   }
-  else
+  else if(argc==3)
   {
     find(argv[1],argv[2]);
   }
+  else if(strcmp(argv[3],"-exec")==0)
+  {
+    is_exec=1;
+    cmd_argv=&argv[4];
+    find(argv[1],argv[2]);
+    //exec 函数
+    //对于每一个找到的文件执行命名
+    //其实就是打印每一个文件之前都要先执行echo 之后的内容 再打印
+    //其实没有问题 对吗
+  }
 
-  // int i;
 
-  // if (argc < 2) {
-  //   find(".");
-  //   exit(0);
-  // }
-  // for (i = 1; i < argc; i++)
-  //   find(argv[i]);
   exit(0);
 }
 

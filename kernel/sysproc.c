@@ -110,3 +110,20 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64 
+sys_interpose(void)
+{
+  int mask;
+  char filename[MAXPATH];
+  struct proc *p=myproc();
+  if(p->mask !=0) return -1;
+  
+  
+  argint(0,&mask);
+  if(argstr(1,filename,MAXPATH)==-1) return -1;
+  myproc()->mask=mask;
+  safestrcpy(myproc()->filename,filename,sizeof(myproc()->filename));
+  //myproc()->filename=filename;
+  return 0;
+}
